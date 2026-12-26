@@ -91,14 +91,14 @@ def ingest(refresh=False):
     raw = download()
     digest = hashlib.sha256(raw).hexdigest()
     snapshot = f"source/trucks-{digest[:12]}.csv"
-    receipt = dict(
-        url=URL,
-        retrieved_utc=datetime.now(UTC).isoformat(),
-        sha256=digest,
-        snapshot=snapshot,
-        source="BTS Border Crossing Entry Data",
-        units="monthly inbound truck crossings",
-    )
+    receipt = {
+        "url": URL,
+        "retrieved_utc": datetime.now(UTC).isoformat(),
+        "sha256": digest,
+        "snapshot": snapshot,
+        "source": "BTS Border Crossing Entry Data",
+        "units": "monthly inbound truck crossings",
+    }
     atomic(DATA / snapshot, raw)
     atomic(DATA / "source.json", json.dumps(receipt, indent=2).encode())
     return receipt
