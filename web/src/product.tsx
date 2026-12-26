@@ -220,7 +220,7 @@ export function Detail({ v }: { v: View }) {
             aria-label="Monitored US ports"
           >
             <g className="land">{outlines}</g>
-            {items.map((a) => {
+            {items.map((a, index) => {
               const [x, y] = projection([a.lon, a.lat])!,
                 [ax, ay] = anchors[a.id],
                 color = a.shortfall ? "var(--bad)" : "var(--accent)";
@@ -285,10 +285,45 @@ export function Detail({ v }: { v: View }) {
                   <text x={ax} y={ay + 13} textAnchor="middle" fill={color}>
                     {num(a.allocated)} slots
                   </text>
+                  <g className="mobilePin" aria-hidden="true">
+                    <circle
+                      stroke={color}
+                      strokeWidth="2.5"
+                      fill="var(--card)"
+                      cx={ax}
+                      cy={ay}
+                      r={24}
+                    />
+                    <text x={ax} y={ay + 9} fill={color} textAnchor="middle">
+                      {index + 1}
+                    </text>
+                  </g>
                 </g>
               );
             })}
           </svg>
+          <div className="portKey">
+            {items.map((a, i) => (
+              <button
+                type="button"
+                key={a.id}
+                aria-pressed={v.data.group === a.id}
+                onClick={() => filter(a.id)}
+              >
+                <b
+                  style={{
+                    color: a.shortfall ? "var(--bad)" : "var(--accent)",
+                  }}
+                >
+                  {i + 1}
+                </b>
+                <span>
+                  {a.id === "0901" ? "Buffalo Niagara" : a.label}
+                  <strong>{num(a.allocated)} slots</strong>
+                </span>
+              </button>
+            ))}
+          </div>
           <span className="credit">US Census · us-atlas</span>
         </div>
       )}

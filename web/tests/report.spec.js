@@ -137,6 +137,23 @@ test("port selection and fixed-share comparison", async ({ page }) => {
   await expect(page.getByLabel("Port", { exact: true })).toHaveValue("2304");
   await page.getByRole("button", { name: "Port table" }).click();
   await expect(page.locator(".mapTable tbody tr")).toHaveCount(6);
+  await page.getByRole("button", { name: "Map view" }).click();
+  await page.setViewportSize({ width: 320, height: 780 });
+  const ports = page.locator(".portKey button");
+  await expect(ports).toHaveCount(6);
+  await expect(ports.last()).toBeVisible();
+  expect(
+    await page
+      .locator(".mapBox")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await page
+    .locator(".portKey")
+    .getByRole("button", { name: /Laredo/ })
+    .click();
+  await ready(page);
+  await expect(page.getByLabel("Port", { exact: true })).toHaveValue("all");
+  await checkWidth(page);
 });
 
 test("checks all KPI values, keyboard navigation and a single observation against the API", async ({
