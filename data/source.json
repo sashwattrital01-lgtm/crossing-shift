@@ -1,0 +1,8 @@
+{
+  "url": "https://data.bts.gov/resource/keg4-3bc2.csv?%24select=port_code%2Cport_name%2Cborder%2Cdate%2Cmeasure%2Cvalue%2Clatitude%2Clongitude&%24where=measure%3D%27Trucks%27+AND+date+%3E%3D+%272010-01-01%27+AND+date+%3C+%272026-01-01%27+AND+port_code+in+%28%270708%27%2C%270901%27%2C%272304%27%2C%272402%27%2C%273801%27%2C%273802%27%29&%24order=date%2Cport_code&%24limit=2000",
+  "retrieved_utc": "2026-12-26T14:00:10.628268+00:00",
+  "sha256": "bbbbfafb66ceded64151a4c934049008cbfaf2f73b953f36ed3b1e1abfa02589",
+  "snapshot": "source/trucks-bbbbfafb66ce.csv",
+  "source": "BTS Border Crossing Entry Data",
+  "units": "monthly inbound truck crossings"
+}
