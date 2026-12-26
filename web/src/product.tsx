@@ -92,14 +92,19 @@ export const product: Profile = {
       {
         label: "Change vs fixed shares",
         value: (diff > 0 ? "−" : diff < 0 ? "+" : "") + num(Math.abs(diff)),
-        note: diff >= 0 ? "Fewer uncovered trucks" : "More uncovered trucks",
-        good: diff > 0,
+        note:
+          diff === 0
+            ? "Matches fixed shares"
+            : diff > 0
+              ? "Fewer uncovered trucks"
+              : "More uncovered trucks",
+        good: diff === 0 ? undefined : diff > 0,
       },
       {
         label: "Mean absolute error",
         value: num(s.mae),
         note: delta(s.mae, s.baseline_mae),
-        good: s.mae < s.baseline_mae,
+        good: s.mae === s.baseline_mae ? undefined : s.mae < s.baseline_mae,
       },
       {
         label: "Interval coverage",
