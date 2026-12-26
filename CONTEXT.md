@@ -16,3 +16,29 @@ Python 3.11 with uv, pyproject.toml (package=false), uv.lock, FastAPI, pytest, R
 - Validate against real responses and record any contract deviations. Never generate fake production observations.
 
 ## Handoffs
+
+### Completed foundation (`feat/foundation`)
+
+- **Modules & artifacts**:
+  - `engine/ingest.py`: Bounded BTS Socrata CSV extraction with 45s timeout, 3x exponential backoff retries, atomic writes, SHA-256 + URL receipt verification (`data/source.json`), and full panel validation against `data/source/trucks-bbbbfafb66ce.csv` (`sha256: bbbbfafb66ceded64151a4c934049008cbfaf2f73b953f36ed3b1e1abfa02589`, 1,152 rows = 6 ports x 192 months `2010-01-01`..`2025-12-01`, 0 missing cells). Port Huron (`3802`) is included instead of Otay Mesa to avoid the missing November 2021 BTS observation.
+  - `engine/eda.py`: Runnable EDA diagnostics (`check_panel`, `describe`, `run_eda`) covering completeness, missingness, zeros, negatives, quartiles, annual totals, calendar-month seasonality, and pre-2020 (`2017-2019`) vs recent (`2023-2025`) corridor shifts (e.g. Laredo `+29.83%`, El Paso `-83.72%`, Detroit `-12.88%`, Port Huron `+11.87%`, aggregate `-2.28%`).
+  - `engine/model.py`: Strictly causal walk-forward forecasting (`LAG=6` = 3-month horizon + 3-month conservative publication lag) using pooled `HistGradientBoostingRegressor(loss="quantile")` at `0.05/0.50/0.95` on log seasonal daily-rate ratios with quarterly expanding refits (`WARMUP_START=2017-01-01`) and rolling 36-month conformalized quantile calibration (`CONFORMAL_LEVEL=0.90`). Emits `data/replay.json`.
+  - `engine/api.py`: Offline FastAPI app (`engine.api:app`) serving `/health`, `/api/v1/meta`, `/api/v1/replay`, and `/api/v1/evidence` against `data/replay.json`. Rejects invalid/empty `group`, `horizon`, `start`/`end` ISO dates, and `level` queries with HTTP `422`.
+  - `tests/`: Unit, leakage/information-cutoff, and FastAPI integration tests (`tests/test_ingest.py`, `tests/test_eda.py`, `tests/test_model.py`, `tests/test_api.py`).
+
+- **Verified backtest & allocation results (`2020-01-01`..`2025-12-01`, `n=72`)**:
+  - `all`: MAE `33,076.38` vs seasonal lag-12 baseline `35,732.42`, coverage `0.875`.
+  - Per-port MAE vs lag-12 baseline: `0708` Alexandria Bay `992.7` vs `1,019.0` (cov `0.819`), `0901` Buffalo Niagara Falls `3,738.1` vs `4,139.4` (cov `0.889`), `2304` Laredo `12,149.1` vs `14,794.8` (cov `0.903`), `2402` El Paso `11,006.1` vs `11,330.0` (cov `0.875`), `3801` Detroit `13,669.9` vs `14,663.6` (cov `0.847`), `3802` Port Huron `8,084.8` vs `9,018.0` (cov `0.806`).
+  - Default scenario (`level=600,000` slots/month, `control={min:100000, max:900000, step:1000, default:600000}`): forecast-share `shortfall=202,382` vs fixed Aug 2016–Jul 2019 share `fixed_shortfall=2,227,617` (`90.9%` reduction).
+
+- **Commands**:
+  - Validate pinned BTS snapshot: `uv run --locked python -m engine.ingest`
+  - Run EDA summary: `uv run --locked python -m engine.eda`
+  - Rebuild `data/replay.json`: `uv run --locked python -m engine.model`
+  - Run API locally: `uv run --locked uvicorn engine.api:app --port 8000`
+  - Verify tests & lint: `uv run --locked pytest -v`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .`
+
+- **Rounding, risk, and contract notes**:
+  - Monthly allocations use exact rational quotas (`fractions.Fraction`) and largest-remainder (Hamilton) integer rounding with deterministic ascending port-code tie-breaking so `sum(allocated) == level`.
+  - No contract deviations on `/health`, `/api/v1/meta`, `/api/v1/replay`, or `/api/v1/evidence`. `ports` entries also include `border` alongside `id`, `label`, `lat`, `lon`, `actual`, `forecast`, `allocated`, `shortfall`, `fixed_allocated`, `fixed_shortfall`.
+  - Historical revised BTS series only; assumed slots are hypothetical budget units, not queues or wait times; conformal bands do not guarantee coverage during sudden regime shifts (e.g., 2020 COVID shock where aggregate coverage fell to `0.417`).
