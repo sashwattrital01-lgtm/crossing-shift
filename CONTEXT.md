@@ -42,3 +42,7 @@ Python 3.11 with uv, pyproject.toml (package=false), uv.lock, FastAPI, pytest, R
   - Monthly allocations use exact rational quotas (`fractions.Fraction`) and largest-remainder (Hamilton) integer rounding with deterministic ascending port-code tie-breaking so `sum(allocated) == level`.
   - No contract deviations on `/health`, `/api/v1/meta`, `/api/v1/replay`, or `/api/v1/evidence`. `ports` entries also include `border` alongside `id`, `label`, `lat`, `lon`, `actual`, `forecast`, `allocated`, `shortfall`, `fixed_allocated`, `fixed_shortfall`.
   - Historical revised BTS series only; assumed slots are hypothetical budget units, not queues or wait times; conformal bands do not guarantee coverage during sudden regime shifts (e.g., 2020 COVID shock where aggregate coverage fell to `0.417`).
+
+## Web application
+
+The lead implemented the React and TypeScript client in `web/src`. The scenario controls query the service with the selected assumptions. The record explorer, case view, charts and exports share a single response. `serve.py` mounts compiled assets after the API routes. Run `npm --prefix web run build` and `npm --prefix web test` to exercise the production bundle.

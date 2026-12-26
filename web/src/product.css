@@ -1,0 +1,113 @@
+html[data-theme="dark"] {
+  --bg: #0e1518;
+  --card: #152025;
+  --border: #28373e;
+  --grid: #354850;
+  --pad: #223339;
+  --muted: #abbec3;
+}
+.mapBox {
+  position: relative;
+  background: radial-gradient(var(--grid) 0.7px, transparent 0.85px);
+  background-size: 14px 14px;
+  margin: 9px 0 17px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  align-items: center;
+}
+.mapBox .map {
+  width: 100%;
+  height: auto;
+  max-height: 332px;
+}
+.land {
+  fill: var(--pad);
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.map text {
+  font-size: 12px;
+  font-weight: 600;
+}
+.map text:first-of-type {
+  fill: var(--fg);
+}
+.pin {
+  cursor: pointer;
+}
+.pin:focus-visible {
+  outline: 0;
+}
+.pin:focus-visible rect,
+.pin:hover rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+.mapTable {
+  margin-bottom: 20px;
+}
+.mapTable th:first-child {
+  text-align: left;
+}
+.mapTable td button {
+  white-space: nowrap;
+}
+.options {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.options .legend {
+  margin: 0;
+}
+.options .legend i {
+  background: var(--accent);
+}
+.options .legend span + span i {
+  background: var(--bad);
+}
+.summary > p {
+  font-size: 12px;
+  margin: 5px 0 22px;
+}
+.summary .meter {
+  margin-top: 18px;
+}
+.scenario .values {
+  margin-top: 26px;
+}
+.detail .marks strong {
+  font-size: 18px;
+}
+@media (max-width: 580px) {
+  .mapBox {
+    overflow-x: auto;
+    justify-content: start;
+  }
+  .mapBox .map {
+    min-width: 465px;
+  }
+  .detail .marks strong {
+    font-size: 14px;
+  }
+  .credit {
+    display: none;
+  }
+  .options {
+    gap: 8px;
+  }
+  .options .legend {
+    gap: 9px;
+  }
+  .options .smallButton {
+    font-size: 11px;
+  }
+}
